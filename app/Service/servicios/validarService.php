@@ -18,7 +18,7 @@ class validarService
     public function validarClienteCompleto(string $numeroCliente)
     {
         // Validar con API
-        $clienteData = $this->validarClienteAPI($numeroCliente, true);
+        $clienteData = $this->validarClienteAPI($numeroCliente, true, true);
         //Log::info('clienteData', ['data' => $clienteData]);
         if ($clienteData instanceof JsonResponse) return $clienteData; // Error en API
 
@@ -36,9 +36,9 @@ class validarService
     }
 
     //Validar numero de cliente con la API
-    public function validarClienteAPI(string $numeroCliente, bool $verificarBaja = true)
+    public function validarClienteAPI(string $numeroCliente, bool $verificarBaja = true, bool $conexion = true)
     {
-        $clienteData = $this->consultaApiService->peticionAPI($numeroCliente, 'true');
+        $clienteData = $this->consultaApiService->peticionAPI($numeroCliente, $conexion);
         if (!$clienteData) return response()->json([
             'success' => "error",
             'message' => 'Error al obtener datos externos',
@@ -58,9 +58,10 @@ class validarService
 
     public static function obtenerEmail(array $clienteData): string|JsonResponse
     {
-        $email = $clienteData['cliente']['correo'] ?? null;
+        //$email = $clienteData['cliente']['correo'] ?? null;
 
-        //$email = 'crismart12ne@gmail.com';
+        $email = 'crismart12ne@gmail.com';
+        //$email = 'mcid653@gmail.com';
 
         if (!filter_var(trim($email), FILTER_VALIDATE_EMAIL)) return response()->json([
             'success' => "error",

@@ -100,6 +100,34 @@ class UserController extends Controller
         }
     }
 
+    public function clientePorNumeroActualizado(Request $request, String $numero)
+    {
+
+        try {
+            // Verificar que el numero_cliente pertenece al usuario
+            $user = Auth::user();
+            $servicio = Service::where('numero_cliente', $numero)
+                ->where('user_id', $user->id)
+                ->first();
+
+            if (!$servicio) {
+                return response()->json(['message' => 'Servicio no encontrado o no pertenece al usuario'], 404);
+            }
+            $conexion = false;
+            //$datosCliente = $this->validarService->validarClienteAPI($numero, true, $conexion);
+            $datosCliente = $this->metadataService->refreshMetadataForCliente($user, $numero);
+
+            return response()->json([
+                'cliente' => $datosCliente["cliente"],
+                'servicios' => $datosCliente["servicios"],
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Error al obtener el cliente',
+            ], 500);
+        }
+    }
+
     //actualizar contraseña
     public function update(updateRequest $request, $id)
     {

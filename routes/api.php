@@ -66,6 +66,7 @@ Route::post('/email/verification-notification', function (Request $request) {
 Route::apiResource('usuarios', UserController::class);
 Route::post('consultarEmail', [UserController::class, 'consultarEmail']);
 Route::middleware('auth:sanctum')->get('cliente/{numero}', [UserController::class, 'clientePorNumero']);
+Route::middleware('auth:sanctum')->get('cliente/{numero}', [UserController::class, 'clientePorNumeroActualizado']);
 
 
 

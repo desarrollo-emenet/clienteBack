@@ -52,7 +52,7 @@ class notifiService
                     'data' => $extraData, 
                 ]);
 
-                $this->messaging->send($message);
+                $this->messaging->sendMulticast($message, $tokens);
                 $exitos++;
                 
             } catch (NotFound $e) {

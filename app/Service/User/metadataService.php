@@ -38,13 +38,13 @@ class metadataService
 
         //Si no existe → crear
         if (!$clientMetadata) {
-            return $this->refresh($user, $numeroCliente);
+            return $this->refreshMetadataForCliente($user, $numeroCliente);
         }
 
         //TTL
         if ($this->isExpired($clientMetadata)) {
             try {
-                return $this->refresh($user, $numeroCliente);
+                return $this->refreshMetadataForCliente($user, $numeroCliente);
             } catch (\Exception $e) {
                 return $clientMetadata->metadata;
             }
@@ -66,7 +66,7 @@ class metadataService
 
 
     //actualizar metadata sino la crea
-    public function refresh(UserClientApp $user, string $numeroCliente)
+    public function refreshMetadataForCliente(UserClientApp $user, string $numeroCliente)
     {
         $data =  $this->consultarApiService->peticionAPI($numeroCliente, 'false');
 
