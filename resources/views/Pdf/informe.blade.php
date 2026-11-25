@@ -10,261 +10,240 @@
 </head>
 
 <body>
-    <div class="header">
-        <table class="header-table">
-            <tr>
-                <td class="logo">
-                    <img src="https://clientes.emenet.mx/assets/img/emenetLogo.png">
-                </td>
-                <td class="header-info">
-                    <div class="header-title">Informe trimestral</div>
-                    <div class="header-detail">
-                        Cliente:<strong>{{ $numeroCliente }}</strong>
-                        <br>
-                        Periodo:{{ $periodo }}
-                        <br>Emitido:{{ $fechaEmision }}
-                    </div>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="client-box avoid-break">
-        <table class="client-table">
-            <tr>
-                <td class="client-left">
-                    <div class="client-label">Cliente</div>
-                    <div class="client-name">{{ ($nombreCliente) }}</div>
-                    <div class="client-block">
-                        <span class="client-label">Número de cliente:</span>
-                        <span class="client-value cliente"><strong>{{ $numeroCliente }}</strong></span>
-                    </div>
-
-                    <div class="client-block">
-                        <span class="client-label">Dirección:</span>
-                        <span class="client-value">{{ ucwords(strtolower($direccion)) }}
-                            @if($colonia), {{ $colonia }}@endif
-                            @if($municipio), {{ $municipio }}@endif
-                            @if($estado), {{ $estado }}@endif
-                        </span>
-                    </div>
-
-                    @if($correo)
-                        <div class="client-block">
-                            <span class="client-label">Correo:</span>
-                            <span class="client-value">{{ $correo }}</span>
-                        </div>
-                    @endif
-                </td>
-
-                <td class="payment-barcode">
-                    <img src="https://clientes.emenet.mx/assets/img/FormasPago/barcode.webp" class="barcode">
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    <div class="section avoid-break">
-        <div class="section-title">Detalle de servicios</div>
-        <table class="services-table">
-            <thead>
-                <tr>
-                    <th width="25%">Servicio</th>
-                    <th width="50%">Detalle</th>
-                    <th width="25%" class="text-right">Importe mensual</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($serviciosContratados as $servicio)
+    <div class="page">
+            <div class="header">
+                <table class="grid">
                     <tr>
-                        <td><strong>{{ $servicio['tipo'] }}</strong></td>
-                        <td>{{ $servicio['detalle'] }}</td>
-                        <td class="service-price">${{ number_format($servicio['cantidad'] * $servicio['precio'], 2) }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="3" class="text-center muted">No hay servicios registrados.</td>
-                    </tr>
-                @endforelse
+                        <td style="width: 24%;">
+                            <img src="https://clientes.emenet.mx/assets/img/emenetLogo.png" alt="emenet"
+                                class="top-logo">
+                        </td>
 
-                @if($cantidadServicios > 0)
-                    <tr class="service-total">
-                        <td colspan="2" class="text-right">Total mensual de servicios</td>
-                        <td class="service-price">${{ number_format($totalServicios, 2) }}</td>
-                    </tr>
-                @endif
-            </tbody>
-        </table>
-    </div>
-
-    <div class="section avoid-break">
-
-        <div class="section-title">Historial de pagos del trimestre</div>
-        @if($ultimosTres->count() > 0)
-            <table class="history-table">
-                <thead>
-                    <tr>
-                        <th width="25%">Fecha</th>
-                        <th width="50%">Periodo</th>
-                        <th width="25%" class="text-right">Importe</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($ultimosTres as $item)
-                        <tr>
-                            <td>{{ $item['fechaEmision'] ?? 'N/A' }}</td>
-                            <td>{{ $item['mensualidad'] ?? 'N/A' }}</td>
-                            <td class="amount">
-                                ${{ number_format((float) ($item['importe'] ?? 0), 2) }}
-                            </td>
-                        </tr>
-                    @endforeach
-                    <tr class="history-total">
-                        <td colspan="2" class="text-right">Total trimestral</td>
-                        <td class="amount">
-                            ${{ number_format($totalTrimestral, 2) }}
+                        <td style="width: 46%;">
+                            <div class="main-title">Informe Trimestral</div>
+                        </td>
+                        <td class="header-meta" style="width: 30%;">
+                            <div>Periodo: <strong>{{ $periodo ?? '' }}</strong></div>
+                            <div>Emisión: <strong>{{ $fechaEmision ?? '' }}</strong></div>
                         </td>
                     </tr>
-                </tbody>
-            </table>
-        @else
-
-            <div class="no-debt">
-                <div class="no-debt-title">Sin información</div>
-                <div class="no-debt-text">No hay información disponible para los últimos tres meses.</div>
+                </table>
             </div>
-        @endif
-    </div>
 
-    <div class="section avoid-break">
-        <div class="section-title">Estado de la cuenta</div>
-        @if($tieneDeuda)
-            <div class="debt-warning">
-                <table class="status-table">
-                    <tr>
-                        <td>
-                            <div class="debt-title">SALDO PENDIENTE</div>
-                            <div class="debt-text">
-                                @if($mesesAdeudo > 0)
-                                    Tienes aproximadamente<strong>{{ $mesesAdeudo }}
-                                        {{ $mesesAdeudo === 1 ? 'mensualidad' : 'mensualidades' }}</strong>
-                                    pendiente(s) de pago.
+            <div class="content">
+                <div class="card client-card avoid-break">
+                    <table class="grid">
+                        <tr>
+                            <td class="client-info" style="width: 64%;">
+                                <div class="client-name">{{ $nombreCliente ?? '' }}</div>
+                                <div class="client-number">No. Cliente: <strong>{{ $numeroCliente ?? '' }}</strong></div>
+                                <div class="client-meta">{!! $domicilio ?? '' !!}</div>
+                                <!--<br>
+                                @if(!empty($correo))
+                                    <div class="client-meta">{{ $correo }}</div>
+                                @endif-->
+                            </td>
+
+                            <td style="width: 36%;">
+                                <div class="barcode-box">
+                                    <img src="https://clientes.emenet.mx/assets/img/FormasPago/barcode.webp"
+                                        alt="Código de barras" class="barcode-img">
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="status-card {{ $tieneDeuda ? 'status-debt' : 'status-ok' }} avoid-break">
+                    <table class="grid">
+                        <tr>                            
+                            <td style="width: 64%;">
+                                @if($tieneDeuda)
+                                    <div class="status-title">Tienes un saldo pendiente</div>
+                                    <div class="status-sub">
+                                        @if($mesesAdeudo > 0)
+                                            <strong>{{ $mesesAdeudo }}{{ $mesesAdeudo === 1
+                                            ? ' mensualidad pendiente': ' mensualidades pendientes' }}</strong> de pago.
+                                        @else
+                                            Tu cuenta presenta un saldo pendiente de pago.
+                                        @endif
+                                    </div>
                                 @else
-                                    Tu cuenta presenta un saldo pendientede pago.
+                                    <div class="status-title">Tu cuenta está al corriente</div>
+                                    <div class="status-sub">Sin adeudo. Gracias por tu preferencia.</div>
                                 @endif
-                            </div>
-                        </td>
-                        <td width="30%" class="text-right">
-                            <div class="client-label">TOTAL A PAGAR</div>
-                            <div class="status-value deuda">${{ number_format($deuda, 2) }}</div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        @else
-            <div class="no-debt">
-                <table class="status-table">
-                    <tr>
-                        <td>
-                            <div class="no-debt-title">TU CUENTA SE ENCUENTRA AL CORRIENTE</div>
-                            <div class="no-debt-text">No tienes saldo pendiente registrado.</div>
-                        </td>
-                        <td width="30%" class="text-right">
-                            <div class="client-label">ESTADO</div>
-                            <div class="status-value correcto">SIN ADEUDO</div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        @endif
-    </div>
-
-    <div class="section avoid-break">
-
-        <div class="section-title">Formas de pago disponibles</div>
-        <table class="payment-table">
-            <tr>
-                <td class="payment-cell">
-                    <table class="payment-box">
-                        <tr>
-                            <td colspan="2" class="payment-header">Sucursal bancaria · HSBC </td>
-                        </tr>
-                        <tr>
-                            <td class="payment-image">
-                                <img src="https://clientes.emenet.mx/assets/img/FormasPago/hsbc.webp" class="payment-logo">
                             </td>
-                            <td class="payment-info">
-                                <div class="payment-body">
-                                    <div class="payment-label">Depósito en ventanilla o cajero</div>
-                                    <div>
-                                        <span class="payment-label">No. Cuenta:</span>
-                                        <span class="payment-value">4062409131</span>
-                                    </div>
-                                    <div>
-                                        <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">IPTVTEL comunicaciones</span>
-                                    </div>
+                            <td class="status-amount-col" style="width: 28%;">
+                                <div class="status-amount-label">Saldo pendiente</div>
+                                <div class="status-amount">${{ number_format($deuda, 2) }}</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="card service-card avoid-break">
+                    <table class="grid">
+                        <tr>
+                            <td style="width: 8%;">
+                                <img src="{{ $iconos['wifi'] }}" alt="" class="main-icon">
+                            </td>
+
+                            <td class="service-detail-col" style="width: 64%;">
+                                <div class="kicker">
+                                    {{ $cantidadServicios > 1 ? 'Servicios contratados': 'Servicio contratado' }}
+                                </div>
+
+                                @if($cantidadServicios > 1)
+                                    <table class="grid service-list">
+                                        @foreach($listaServicios as $servicio)
+                                            <tr>
+                                                <td class="service-line" style="width: 78%;">
+                                                    <strong>{{ $servicio['tipo'] }}</strong>
+                                                    @if($servicio['detalle'] !== '')
+                                                        <span class="service-sub">· {{ $servicio['detalle'] }}</span>
+                                                    @endif
+                                                </td>
+                                                <td class="service-line-price" style="width: 22%;">
+                                                    ${{ number_format($servicio['importe'], 2) }}
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </table>
+                                @else
+                                    <div class="service-name">{{ $primerServicio['tipo'] ?? 'Servicio' }}</div>
+
+                                    @if(!empty($primerServicio['detalle']))
+                                        <div class="service-sub">{{ $primerServicio['detalle'] }}</div>
+                                    @endif
+                                @endif
+                            </td>
+
+                            <td style="width: 28%;">
+                                <div class="price-box">
+                                    <div class="price-label">Pago mensual</div>
+                                    <div class="price-amount">${{ number_format($totalServicios, 2) }}</div>
+                                    <div class="price-unit">al mes</div>
                                 </div>
                             </td>
                         </tr>
                     </table>
-                </td>
+                </div>
 
-                <td class="payment-cell">
-                    <table class="payment-box">
+                <div class="history avoid-break">
+                    <table class="grid section-head">
                         <tr>
-                            <td colspan="2" class="payment-header">Transferencia SPEI</td>
-                        </tr>
-                        <tr>
-                            <td class="payment-image">
-                                <img src="https://clientes.emenet.mx/assets/img/FormasPago/spei.webp" class="payment-logo">
+                            <td style="width: 60%;">
+                                <div class="section-title">Historial de pagos del trimestre</div>
                             </td>
-                            <td class="payment-info">
-                                <div class="payment-body">
-                                    <div class="payment-label">Banca en línea o aplicación bancaria</div>
-                                    <div>
-                                        <span class="payment-label">CLABE:</span>
-                                        <span class="payment-value">021453040624091311</span>
-                                    </div>
-                                    <div>
-                                        <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">IPTVTEL comunicaciones</span>
-                                    </div>
-                                </div>
+
+                            <td class="total-col" style="width: 40%;">
+                                Total trimestral: <strong>${{ number_format($totalTrimestral, 2) }}</strong>
                             </td>
                         </tr>
                     </table>
-                </td>
-            </tr>
-        </table>
-        <br>
 
-        <table class="payment-box">
-            <tr>
-                <td colspan="2" class="oxxo-header">Tiendas de conveniencia</td>
-            </tr>
-            <tr>
-                <td class="oxxo-image">
-                    <img src="https://clientes.emenet.mx/assets/img/FormasPago/oxxo.webp" class="oxxo-logo">
-                </td>
-                <td class="oxxo-info">
-                    <div class="oxxo-body">
-                        Pago en efectivo en establecimientos participantes:<strong>OXXO · Farmacia del Ahorro ·
-                            Financiera Bienestar</strong>
-                        <br>
-                        <span class="payment-label">No. Referencia:</span><strong>4741764001982278</strong>
-                        <br>Tu pago se verá reflejado en menos de 24 hrs.
-                        <br>Recuerda subir tu comprobante en la App o a nuestro Embot al <strong>713 347 5658</strong>
+                    @if($countPagos > 0)
+                        <table class="grid">
+                            <tr>
+                                @foreach($listaPagos as $item)
+                                    <td class="pay-col" style="width: {{ $colWidth }}%;">
+                                        <div class="pay-card">
+                                            <!--<img src="{{ $iconos['check'] }}" alt="" class="pay-check">-->
+                                            <div class="pay-month">{{ $item['mensualidad'] }}</div>
+                                            <div class="pay-amount">${{ number_format($item['importe'], 2) }}</div>
+                                            <div class="pay-date">Fecha: {{ $item['fecha'] }}</div>
+                                        </div>
+                                    </td>
+                                @endforeach
+
+                                @for($i = $countPagos; $i < $columnas; $i++)
+                                    <td class="pay-col" style="width: {{ $colWidth }}%;"></td>
+                                @endfor
+                            </tr>
+                        </table>
+                    @else
+                        <div class="empty-note">No hay información disponible para los últimos tres meses.</div>
+                    @endif
+                </div>
+
+                <div class="promo-card avoid-break1">
+                    <table class="grid">
+                        <tr>
+                            <td class="promo-main-col">
+                                <img src="{{ public_path('img/portadaFB.png') }}" alt="Conoce más en emenet"class="promo-img" >
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="methods avoid-break">
+                    <div class="section-head">
+                        <span class="section-title">Formas de pago</span>
+                        <span class="section-subtitle">Elige la opción que te resulte más conveniente.</span>
                     </div>
-                </td>
-            </tr>
-        </table>
-    </div>
 
-    <div class="footer">
-        <strong>IPTVTEL comunicaciones S. DE R.L. DE C.V.</strong>· 713 133 4557 Ext 1 · clientes@emenet.mx
-    </div>
+                    <table class="grid">
+                        <tr>
+                            <td class="method-col" style="width: 33%;">
+                                <div class="method-card">
+                                    <div class="method-name">Transferencia o depósito</div>
+                                    <div class="method-desc">En tu banco favorito.</div>
+                                    <div class="method-logos">
+                                        <img src="https://clientes.emenet.mx/assets/img/FormasPago/hsbc.webp" alt="HSBC"class="pay-logo">
+                                        <img src="https://clientes.emenet.mx/assets/img/FormasPago/spei.webp" alt="SPEI"class="pay-logo">
+                                    </div>
+
+                                    <div class="method-data">
+                                        Cuenta: <strong>4062409131</strong><br>
+                                        CLABE: <strong>021453040624091311</strong>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="method-col" style="width: 33%;">
+                                <div class="method-card">
+                                    <div class="method-name">Pago en establecimientos</div>
+                                    <div class="method-desc">Acude a las tiendas autorizadas.</div>
+                                    <div class="method-logos">
+                                        <img src="https://clientes.emenet.mx/assets/img/FormasPago/oxxo.webp" alt="OXXO"class="pay-logo-oxxo">
+                                    </div>
+
+                                    <div class="method-data">
+                                        Ref: <strong>4741764001982278</strong><br>OXXO, Ahorro, Bienestar
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td class="method-col" style="width: 33%;">
+                                <div class="method-card">
+                                    <div class="method-name">Pago en línea</div>
+                                    <div class="method-desc">Desde nuestro portal.</div>
+                                    <div class="method-logos">
+                                        <span class="portal-link">mi.emenet.mx</span>
+                                    </div>
+                                    <div class="method-data">Embot:<br><strong>713 347 5658</strong></div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="footer avoid-break">
+                <table class="grid">
+                    <tr>
+                        <td class="footer-left" style="width: 30%;">
+                            Contáctanos<br> <strong>713 133 4557 Ext. 1</strong>
+                        </td>
+                        <td class="footer-center" style="width: 40%;">
+                            <div class="footer-brand">emenet comunicaciones</div>
+                            <div class="footer-legal">IPTVTEL comunicaciones S. DE R.L. DE C.V.</div>
+                        </td>
+                        <td class="footer-right" style="width: 30%;">emenet.mx</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
 </body>
-
 </html>
