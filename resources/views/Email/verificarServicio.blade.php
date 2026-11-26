@@ -101,15 +101,15 @@
                                     <td style="vertical-align:top;">
                                         <strong>Atención a clientes</strong><br>
                                         <div style="margin-top:6px;">
-                                            Tel: <a href="tel:7131334557"
-                                                style="color:#0b6efd;">713 133 4557</a>
+                                            Tel: <a href="tel:9541240864"
+                                                style="color:#0b6efd;">954 124 0864</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:center;">
                                         <strong>Correo</strong><br>
                                         <div style="margin-top:6px;">
-                                            <a href="mailto:clientes@Ciberadictoswisp.mx"
-                                                style="color:#0b6efd;">clientes@Ciberadictoswisp.mx</a>
+                                            <a href="mailto:Acerozon@gmail.com"
+                                                style="color:#0b6efd;">Acerozon@gmail.com</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:right;">

@@ -111,13 +111,13 @@
                                 <tr>
                                     <td style="vertical-align:top; width: 212px;">
                                         <strong>Atención a clientes</strong><br>
-                                        <div style="margin-top:6px;">Tel: <a href="tel:7131334557"
-                                                style="color:#0b6efd; text-decoration:none;">713 133 4557</a></div>
+                                        <div style="margin-top:6px;">Tel: <a href="tel:9541240864"
+                                                style="color:#0b6efd; text-decoration:none;">954 124 0864</a></div>
                                     </td>
                                     <td style="vertical-align:top; text-align: center;width: 212px;">
                                         <strong>Correo</strong><br>
-                                        <div style="margin-top:6px;"><a href="tel:7131334557"
-                                                style="color:#0b6efd; text-decoration:none;">clientes@Ciberadictoswisp.mx</a>
+                                        <div style="margin-top:6px;"><a href="tel:9541240864"
+                                                style="color:#0b6efd; text-decoration:none;">Acerozon@gmail.com</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:right;width: 212px;">
