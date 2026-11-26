@@ -199,11 +199,11 @@
                                     <div class="payment-label">Depósito en ventanilla o cajero</div>
                                     <div>
                                         <span class="payment-label">No. Cuenta:</span>
-                                        <span class="payment-value">4062409131</span>
+                                        <span class="payment-value">9999999999</span>
                                     </div>
                                     <div>
                                         <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">IPTVTEL comunicaciones</span>
+                                        <span class="payment-value">Ciberadictoswisp</span>
                                     </div>
                                 </div>
                             </td>
@@ -225,11 +225,11 @@
                                     <div class="payment-label">Banca en línea o aplicación bancaria</div>
                                     <div>
                                         <span class="payment-label">CLABE:</span>
-                                        <span class="payment-value">021453040624091311</span>
+                                        <span class="payment-value">999999999999999999</span>
                                     </div>
                                     <div>
                                         <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">IPTVTEL comunicaciones</span>
+                                        <span class="payment-value">Ciberadictoswisp</span>
                                     </div>
                                 </div>
                             </td>
@@ -253,9 +253,9 @@
                         Pago en efectivo en establecimientos participantes:<strong>OXXO · Farmacia del Ahorro ·
                             Financiera Bienestar</strong>
                         <br>
-                        <span class="payment-label">No. Referencia:</span><strong>4741764001982278</strong>
+                        <span class="payment-label">No. Referencia:</span><strong>9999999999999999</strong>
                         <br>Tu pago se verá reflejado en menos de 24 hrs.
-                        <br>Recuerda subir tu comprobante en la App o a nuestro Embot al <strong>713 347 5658</strong>
+                        <br>Recuerda subir tu comprobante en la App o a nuestro Embot al <strong>713 000 0000</strong>
                     </div>
                 </td>
             </tr>
@@ -263,7 +263,7 @@
     </div>
 
     <div class="footer">
-        <strong>IPTVTEL comunicaciones S. DE R.L. DE C.V.</strong>· 713 133 4557 Ext 1 · clientes@emenet.mx
+        <strong>Ciberadictoswisp</strong>· 713 133 4557 Ext 1 · clientes@Ciberadictoswisp.mx
     </div>
 </body>
 

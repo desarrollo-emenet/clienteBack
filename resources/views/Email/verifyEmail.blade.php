@@ -63,7 +63,7 @@
                                 de Correo</h2>
 
                             <p style="margin:0 0 18px 0; color:#283142; font-size:14px; line-height:1.6;">
-                                Confirma el correo registrado a tu cuenta de<strong> emenet comunicaciones</strong>,
+                                Confirma el correo registrado a tu cuenta de<strong> Ciberadictoswisp</strong>,
                                 para continuar haz click en el siguiente enlace
                             </p>
 
@@ -116,13 +116,13 @@
                                     <td style="vertical-align:top; text-align: center;width: 212px;">
                                         <strong>Correo</strong><br>
                                         <div style="margin-top:6px;"><a href="tel:7131334557"
-                                                style="color:#0b6efd; text-decoration:none;">clientes@emenet.mx</a>
+                                                style="color:#0b6efd; text-decoration:none;">clientes@Ciberadictoswisp.mx</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:right;width: 212px;">
                                         <strong>Pagina web</strong><br>
-                                        <div style="margin-top:6px;"><a href="https://emenet.mx"
-                                                style="color:#0b6efd;">emenet.mx</a></div>
+                                        <div style="margin-top:6px;"><a href="https://Ciberadictoswisp.mx"
+                                                style="color:#0b6efd;">Ciberadictoswisp.mx</a></div>
                                     </td>
                             </table>
                         </td>
@@ -132,7 +132,7 @@
                     <tr>
                         <td
                             style="padding:18px 32px 28px 32px; text-align:center;background: lightgray; font-size:12px;">
-                            © {{ date('Y') }} emenet comunicaciones. Todos los derechos reservados.<br>
+                            © {{ date('Y') }} Ciberadictoswisp. Todos los derechos reservados.<br>
                             <div style="margin-top:8px; font-size:11px;">
                                 No compartas informacion personal
                             </div>

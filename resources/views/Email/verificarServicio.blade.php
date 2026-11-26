@@ -63,7 +63,7 @@
                             </h2>
 
                             <p style="margin:0 0 18px 0; color:#283142; font-size:14px; line-height:1.6;">
-                                Estás a punto de registrar un servicio nuevo en <strong>emenet comunicaciones</strong>.
+                                Estás a punto de registrar un servicio nuevo en <strong>Ciberadictoswisp</strong>.
                                 Para continuar, utiliza el siguiente código de verificación:
                             </p>
 
@@ -108,15 +108,15 @@
                                     <td style="vertical-align:top; text-align:center;">
                                         <strong>Correo</strong><br>
                                         <div style="margin-top:6px;">
-                                            <a href="mailto:clientes@emenet.mx"
-                                                style="color:#0b6efd;">clientes@emenet.mx</a>
+                                            <a href="mailto:clientes@Ciberadictoswisp.mx"
+                                                style="color:#0b6efd;">clientes@Ciberadictoswisp.mx</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:right;">
                                         <strong>Página web</strong><br>
                                         <div style="margin-top:6px;">
-                                            <a href="https://emenet.mx"
-                                                style="color:#0b6efd;">emenet.mx</a>
+                                            <a href="https://Ciberadictoswisp.mx"
+                                                style="color:#0b6efd;">Ciberadictoswisp.mx</a>
                                         </div>
                                     </td>
                                 </tr>
@@ -128,7 +128,7 @@
                     <tr>
                         <td
                             style="padding:18px 32px 28px 32px; text-align:center; background:lightgray; font-size:12px;">
-                            © {{ date('Y') }} emenet comunicaciones. Todos los derechos reservados.<br>
+                            © {{ date('Y') }} Ciberadictoswisp. Todos los derechos reservados.<br>
                             <div style="margin-top:8px; font-size:11px;">
                                 No compartas información personal
                             </div>
