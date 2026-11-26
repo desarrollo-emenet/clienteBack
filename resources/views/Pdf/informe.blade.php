@@ -143,7 +143,7 @@
                     </table>
 
                     @if($countPagos > 0)
-                        <table class="grid">
+                        {{-- <table class="grid">
                             <tr>
                                 @foreach($listaPagos as $item)
                                     <td class="pay-col" style="width: {{ $colWidth }}%;">
@@ -160,20 +160,30 @@
                                     <td class="pay-col" style="width: {{ $colWidth }}%;"></td>
                                 @endfor
                             </tr>
+                        </table> --}}
+
+                        <table class="payments-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Mensualidad</th>
+                                    <th style="width: 30%;" class="text-right">Importe</th>
+                                    <th style="width: 30%;" class="text-right">Fecha de pago</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach($listaPagos as $item)
+                                    <tr>
+                                        <td class="pay-month">{{ $item['mensualidad'] }}</td>
+                                        <td class="pay-amount text-right">${{ number_format($item['importe'], 2) }}</td>
+                                        <td class="pay-date text-right">{{ $item['fecha'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
                         </table>
                     @else
                         <div class="empty-note">No hay información disponible para los últimos tres meses.</div>
                     @endif
-                </div>
-
-                <div class="promo-card avoid-break1">
-                    <table class="grid">
-                        <tr>
-                            <td class="promo-main-col">
-                                <img src="{{ public_path('img/portadaFB.png') }}" alt="Conoce más en emenet"class="promo-img" >
-                            </td>
-                        </tr>
-                    </table>
                 </div>
 
                 <div class="methods avoid-break">
@@ -181,6 +191,7 @@
                         <span class="section-title">Formas de pago</span>
                         <span class="section-subtitle">Elige la opción que te resulte más conveniente.</span>
                     </div>
+
 
                     <table class="grid">
                         <tr>
@@ -223,6 +234,19 @@
                                     </div>
                                     <div class="method-data">Embot:<br><strong>713 347 5658</strong></div>
                                 </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="promo-card avoid-break1">
+                    <table class="grid">
+                        <tr>
+                            {{-- <td class="promo-main-col" style="width: 50%;">
+                                <img src="{{ public_path('img/portadaFB.jpeg') }}" alt="Conoce más en emenet" class="promo-img">
+                            </td> --}}
+                            <td class="promo-main-col" style="width: 100%;">
+                                <img src="{{ public_path('img/portadaFB3.png') }}" alt="Conoce más en emenet" class="promo-img">
                             </td>
                         </tr>
                     </table>
