@@ -47,7 +47,7 @@ class pdfService
         $colonia = ucwords(strtolower($cliente['colonia'] ?? ''));
         $municipio = ucwords(strtolower($cliente['municipio'] ?? ''));
         $estado = ucwords(strtolower($cliente['estado'] ?? ''));
-        $codigoPostal = $cliente['codigoPostal'] ?? '50000';
+        $codigoPostal = $cliente['codigoPostal'] ?? '';
 
         $correo = $cliente['correo'] ?? '';
 
