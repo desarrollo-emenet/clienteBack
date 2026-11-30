@@ -49,7 +49,7 @@
                     <tr>
                         <td>
                             <img src="{{ $message->embed(public_path('img/logoISP.png')) }}"
-                                alt="Logo emenet" width="150"
+                                alt="Logo ciberadictos " width="150"
                                 style="max-width: 200px; height: auto; display: block; margin: 20px auto;" />
                         </td>
                     </tr>
