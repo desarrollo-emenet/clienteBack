@@ -12,19 +12,20 @@ class Kernel extends ConsoleKernel
     {
         // comando para limpiar registro de tabla user
         $schedule->command('registros:limpiar')
-             ->everyMinute();
+             //->everyMinute();
+             ->daily();
 
 
         //recordatorio general para todos los clientes
         $schedule->command('notificaciones:recordatorios-pago pago')
-            //->monthlyOn(3, '10:00')
-            ->everyMinute()
+            ->monthlyOn(3, '10:00')
+            //->everyMinute()
             ->timezone('America/Mexico_City');
 
         //recordatorio para clientes con deuda
         $schedule->command('notificaciones:recordatorios-pago deuda')
-            //->monthlyOn(10, '10:00')
-            ->everyMinute()
+            ->monthlyOn(10, '10:00')
+            //->everyMinute()
             ->timezone('America/Mexico_City');         
     }
 
