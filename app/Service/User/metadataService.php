@@ -4,6 +4,7 @@ namespace App\Service\User;
 
 use App\Models\ClientMetadata;
 use App\Models\UserClientApp;
+use App\Service\Notificaciones\notifiService;
 use App\Service\servicios\consultaApiService;
 use App\Service\servicios\validarService;
 use Illuminate\Support\Facades\Cache;
@@ -12,12 +13,14 @@ class metadataService
 {
     protected $consultarApiService;
     protected $validarService;
+    protected $notifiService;
     const TTL_HOURS = 1;
 
-    public function __construct(consultaApiService $consultaApiService, validarService $validarService)
+    public function __construct(consultaApiService $consultaApiService, validarService $validarService, notifiService $notifiService)
     {
         $this->consultarApiService = $consultaApiService;
         $this->validarService = $validarService;
+        $this->notifiService = $notifiService;
     }
 
     public function getMetadataForCliente(string $numeroCliente, UserClientApp $user)
@@ -86,6 +89,12 @@ class metadataService
             ]
         );
 
+        try {
+            $this->notifiService->sincronizarTopicRecordatoriosPago($user->id);
+        } catch (\Exception $e) {
+            // Manejar la excepción si es necesario
+            //Log::error('Error al sincronizar topic de recordatorios de pago: ' . $e->getMessage());
+        }
 
         $cacheKey = $this->getCacheKey($user, $numeroCliente);
         // Guardar en cache

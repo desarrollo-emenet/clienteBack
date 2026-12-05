@@ -15,7 +15,7 @@ class EnviarRecordatoriosPago extends Command
      *
      * @var string
      */
-    protected $signature = 'notificaciones:recordatorios-pago {tipo=deuda : pago o deuda}';
+    protected $signature = 'notificaciones:recordatorios-pago {tipo=deuda : pago o deuda} {--prueba= : Cantidad de envios de prueba}';
 
     /**
      * The console command description.
@@ -39,6 +39,42 @@ class EnviarRecordatoriosPago extends Command
             return Command::FAILURE;
         }
 
+        // Modo de prueba para recordatorios generales
+        if ($tipo === 'pago' && $this->option('prueba')) {
+
+            $cantidad = (int) $this->option('prueba');
+
+            if ($cantidad < 1 || $cantidad > 10000) {
+                $this->error('La prueba debe ser de 1 a 10000 envíos.');
+                return Command::FAILURE;
+            }
+
+            $this->warn("Iniciando prueba de {$cantidad} envíos al topic.");
+
+            $exitos = 0;
+            $inicio = microtime(true);
+
+            for ($i = 1; $i <= $cantidad; $i++) {
+
+                $enviado = $notifiService->enviarRecordatorioPagoGeneral();
+
+                if ($enviado) {
+                    $exitos++;
+                }
+
+                $this->output->write("\rEnvíos: {$i}/{$cantidad} | Aceptados: {$exitos}");
+            }
+
+            $tiempo = round(microtime(true) - $inicio, 2);
+
+            $this->newLine(2);
+            $this->info("Prueba finalizada.");
+            $this->info("Solicitudes aceptadas: {$exitos}/{$cantidad}");
+            $this->info("Tiempo total: {$tiempo} segundos");
+
+            return Command::SUCCESS;
+        }
+
         $this->info("Iniciando recordatorios: {$tipo}");
 
         $total = 0;
@@ -47,14 +83,14 @@ class EnviarRecordatoriosPago extends Command
         UserClientApp::query()
             ->whereHas('clientMetadata')
             ->with('clientMetadata')
-            ->chunkById(100, function ($usuarios) use ( $notifiService, $tipo, &$total, &$enviados ) {
+            ->chunkById(100, function ($usuarios) use ($notifiService, $tipo, &$total, &$enviados) {
                 foreach ($usuarios as $usuario) {
                     $total++;
                     $servicios = [];
 
                     //Revisar clasificación y deuda de cada servicio del cliente
-                    foreach ($usuario->clientMetadata as $metadata) {                        
-                        $clasificacion = strtoupper(trim((string) data_get( $metadata->metadata, 'cliente.clasificacion', '' )));
+                    foreach ($usuario->clientMetadata as $metadata) {
+                        $clasificacion = strtoupper(trim((string) data_get($metadata->metadata, 'cliente.clasificacion', '')));
 
                         //Si el cliente tiene clasificacion BAJA, no enviar notificacion
                         if ($clasificacion === 'BAJA') {
@@ -62,9 +98,9 @@ class EnviarRecordatoriosPago extends Command
                         }
 
                         //Obtener deuda
-                        $deuda = (float) data_get($metadata->metadata, 'cliente.deuda', 0 );
-                        $numero = data_get( $metadata->metadata, 'cliente.cliente', $metadata->numero_cliente );
-                        $nombre = data_get( $metadata->metadata, 'cliente.nombre', 'Cliente' );
+                        $deuda = (float) data_get($metadata->metadata, 'cliente.deuda', 0);
+                        $numero = data_get($metadata->metadata, 'cliente.cliente', $metadata->numero_cliente);
+                        $nombre = data_get($metadata->metadata, 'cliente.nombre', 'Cliente');
 
                         //Agregar servicio a la lista
                         $servicios[] = [
@@ -74,23 +110,35 @@ class EnviarRecordatoriosPago extends Command
                         ];
                     }
 
-                    if (empty($servicios)) { continue; }
+                    if (empty($servicios)) {
+                        continue;
+                    }
 
                     //Filtrar servicios con deuda
-                    $conDeuda = array_values(array_filter( $servicios, fn($s) => $s['deuda'] > 0 ));
+                    $conDeuda = array_values(array_filter($servicios, fn($s) => $s['deuda'] > 0));
 
                     //Si el tipo es deuda y no hay servicios con deuda, no enviar notificación
-                    if ($tipo === 'deuda' && empty($conDeuda)) { continue; }
+                    if ($tipo === 'deuda' && empty($conDeuda)) {
+                        continue;
+                    }
                     $nombre = $servicios[0]['nombre'] ?? 'Cliente';
 
+                    // Recordatorio general de pago
                     if ($tipo === 'pago') {
-                        $title = '¡Recuerda tu pago emenet!';
-                        $body = "Hola {$nombre}, recuerda que las " .
-                            "fechas de pago son del 1 al 5 de cada mes.";
+
+                        $enviado = $notifiService->enviarRecordatorioPagoGeneral();
+
+                        if ($enviado) {
+                            $this->info('Recordatorio general de pago enviado al topic.');
+                            return Command::SUCCESS;
+                        }
+
+                        $this->error('No se pudo enviar el recordatorio general.');
+                        return Command::FAILURE;
                     } else {
                         //Si el tipo es deuda, enviar notificación con detalle de servicios con adeudo
                         $cantidad = count($conDeuda);
-                        $totalDeuda = array_sum( array_column($conDeuda, 'deuda') );
+                        $totalDeuda = array_sum(array_column($conDeuda, 'deuda'));
 
                         $detalle = [];
 
@@ -104,28 +152,25 @@ class EnviarRecordatoriosPago extends Command
 
                         $body = "Hola {$nombre}, tienes {$cantidad} " .
                             "servicio(s) con adeudo por $" .
-                            number_format($totalDeuda, 2) . '. ' . implode('; ', $detalle);
+                            number_format($totalDeuda, 2) . "\n" . implode("\n ", $detalle);
                     }
 
                     //Enviar notificación push 
-                    $enviado = $notifiService->enviarNotificacionPush(
+                    $enviadosDispositivos = $notifiService->enviarRecordatorioDeuda(
                         (int) $usuario->id,
                         $title,
                         $body,
                         [
-                            'tipo' => $tipo === 'pago'
-                                ? 'recordatorio_pago'
-                                : 'deuda',
+                            'tipo' => 'deuda',
                         ]
                     );
 
-                    if ($enviado) {
+                    if ($enviadosDispositivos > 0) {
                         $enviados++;
 
-                        Log::info('Recordatorio emenet enviado', [
+                        Log::info('Recordatorio de deuda enviado', [
                             'user_id' => $usuario->id,
-                            'tipo' => $tipo,
-                            'servicios_activos' => count($servicios),
+                            'dispositivos_aceptados' => $enviadosDispositivos,
                             'servicios_con_deuda' => count($conDeuda),
                         ]);
                     }
