@@ -60,9 +60,6 @@ class validarService
     {
         $email = $clienteData['cliente']['correo'] ?? null;
 
-        //$email = 'crismart12ne@gmail.com';
-        //$email = 'mcid653@gmail.com';
-
         if (!filter_var(trim($email), FILTER_VALIDATE_EMAIL)) return response()->json([
             'success' => "error",
             'message' => 'El correo del cliente no es valido o no esta registrado.'
