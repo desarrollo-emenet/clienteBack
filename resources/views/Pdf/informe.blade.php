@@ -203,7 +203,7 @@
                                     </div>
                                     <div>
                                         <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">Ciberadictoswisp</span>
+                                        <span class="payment-value">Nova System</span>
                                     </div>
                                 </div>
                             </td>
@@ -229,7 +229,7 @@
                                     </div>
                                     <div>
                                         <span class="payment-label">Beneficiario:</span>
-                                        <span class="payment-value">Ciberadictoswisp</span>
+                                        <span class="payment-value">Nova System</span>
                                     </div>
                                 </div>
                             </td>
@@ -263,7 +263,7 @@
     </div>
 
     <div class="footer">
-        <strong>Ciberadictoswisp</strong>· 713 133 4557 Ext 1 · clientes@Ciberadictoswisp.mx
+        <strong>Nova System</strong>· 443 500 9097 · clientes@novasystem.mx
     </div>
 </body>
 

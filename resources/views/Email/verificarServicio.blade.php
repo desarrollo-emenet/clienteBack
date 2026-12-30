@@ -48,8 +48,8 @@
                     
                     <tr>
                         <td>
-                            <img src="{{ $message->embed(public_path('img/logoISP.png')) }}"
-                                alt="Logo ciberadictos " width="150"
+                            <img src="{{ $message->embed(public_path('img/nova.png')) }}"
+                                alt="Logo Nova System " width="150"
                                 style="max-width: 200px; height: auto; display: block; margin: 20px auto;" />
                         </td>
                     </tr>
@@ -63,7 +63,7 @@
                             </h2>
 
                             <p style="margin:0 0 18px 0; color:#283142; font-size:14px; line-height:1.6;">
-                                Estás a punto de registrar un servicio nuevo en <strong>Ciberadictoswisp</strong>.
+                                Estás a punto de registrar un servicio nuevo en <strong>Nova System</strong>.
                                 Para continuar, utiliza el siguiente código de verificación:
                             </p>
 
@@ -101,8 +101,8 @@
                                     <td style="vertical-align:top;">
                                         <strong>Atención a clientes</strong><br>
                                         <div style="margin-top:6px;">
-                                            Tel: <a href="tel:9541240864"
-                                                style="color:#0b6efd;">954 124 0864</a>
+                                            Tel: <a href="tel:4435009097"
+                                                style="color:#0b6efd;">443 500 9097</a>
                                         </div>
                                     </td>
                                     <td style="vertical-align:top; text-align:center;">
@@ -112,13 +112,13 @@
                                                 style="color:#0b6efd;">Acerozon@gmail.com</a>
                                         </div>
                                     </td>
-                                    <td style="vertical-align:top; text-align:right;">
+                                    <!--<td style="vertical-align:top; text-align:right;">
                                         <strong>Página web</strong><br>
                                         <div style="margin-top:6px;">
-                                            <a href="https://Ciberadictoswisp.mx"
-                                                style="color:#0b6efd;">Ciberadictoswisp.mx</a>
+                                            <a href="https://NovaSystem.mx"
+                                                style="color:#0b6efd;">Nova System.mx</a>
                                         </div>
-                                    </td>
+                                    </td>-->
                                 </tr>
                             </table>
                         </td>
@@ -128,7 +128,7 @@
                     <tr>
                         <td
                             style="padding:18px 32px 28px 32px; text-align:center; background:lightgray; font-size:12px;">
-                            © {{ date('Y') }} Ciberadictoswisp. Todos los derechos reservados.<br>
+                            © {{ date('Y') }} Nova System. Todos los derechos reservados.<br>
                             <div style="margin-top:8px; font-size:11px;">
                                 No compartas información personal
                             </div>

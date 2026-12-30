@@ -50,7 +50,7 @@
                     <!-- Header -->
                     <tr>
                         <td >
-                            <img src="{{ $message->embed(public_path('img/logoISP.png')) }}" alt="Logo ciberadictos" width="150"
+                            <img src="{{ $message->embed(public_path('img/nova.png')) }}" alt="Logo nova" width="150"
 
                                 style="max-width: 200px; height: auto; display: block; margin: 0 auto;" />
 
@@ -66,7 +66,7 @@
 
                             <p style="margin:0 0 18px 0; color:#283142; font-size:14px; line-height:1.6;">
                                 Hemos recibido una solicitud para restablecer la contraseña asociada a tu cuenta en
-                                <strong> Ciberadictoswisp </strong>. Si fuiste tú, pulsa el botón a continuación para
+                                <strong> Nova System </strong>. Si fuiste tú, pulsa el botón a continuación para
                                 elegir una nueva contraseña.
                             </p>
 
@@ -111,20 +111,20 @@
                                 <tr>
                                     <td style="vertical-align:top; width: 212px;">
                                         <strong>Atención a clientes</strong><br>
-                                        <div style="margin-top:6px;">Tel: <a href="tel:9541240864"
-                                                style="color:#0b6efd; text-decoration:none;">954 124 0864</a></div>
+                                        <div style="margin-top:6px;">Tel: <a href="tel:4435009097"
+                                                style="color:#0b6efd; text-decoration:none;">443 500 9097</a></div>
                                     </td>
                                     <td style="vertical-align:top; text-align: center;width: 212px;">
                                         <strong>Correo</strong><br>
                                         <div style="margin-top:6px;"><a href="tel:9541240864"
-                                                style="color:#0b6efd; text-decoration:none;">Acerozon@gmail.com</a>
+                                                style="color:#0b6efd; text-decoration:none;">novasystem@gmail.com</a>
                                         </div>
                                     </td>
-                                    <td style="vertical-align:top; text-align:right;width: 212px;">
+                                    <!--<td style="vertical-align:top; text-align:right;width: 212px;">
                                         <strong>Pagina web</strong><br>
-                                        <div style="margin-top:6px;"><a href="https://Ciberadictoswisp.mx"
-                                                style="color:#0b6efd;">Ciberadictoswisp.mx</a></div>
-                                    </td>
+                                        <div style="margin-top:6px;"><a href="https://NovaSystem.mx"
+                                                style="color:#0b6efd;">Nova System.mx</a></div>
+                                    </td> -->
                             </table>
                         </td>
                     </tr>
@@ -133,7 +133,7 @@
                     <tr>
                         <td
                             style="padding:18px 32px 28px 32px; text-align:center;background: lightgray; font-size:12px;">
-                            © {{ date('Y') }} Ciberadictoswisp. Todos los derechos reservados.<br>
+                            © {{ date('Y') }} Nova System. Todos los derechos reservados.<br>
                             <div style="margin-top:8px; font-size:11px;">
                                 No compartas informacion personal
                             </div>
