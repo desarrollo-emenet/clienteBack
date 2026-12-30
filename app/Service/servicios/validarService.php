@@ -58,8 +58,7 @@ class validarService
 
     public static function obtenerEmail(array $clienteData): string|JsonResponse
     {
-        //$email = $clienteData['cliente']['correo'] ?? null;
-        $email = 'mcid653@gmail.com';  
+        $email = $clienteData['cliente']['correo'] ?? null;
 
         if (!filter_var(trim($email), FILTER_VALIDATE_EMAIL)) return response()->json([
             'success' => "error",
