@@ -21,7 +21,7 @@ return [
 
     'allowed_origins' => ['*'],
 
-    'allowed_origins_patterns' => ['nova.clientes.emenet.mx', 'http://localhost:4200'],
+    'allowed_origins_patterns' => ['https://nova.clientes.emenet.mx', 'http://localhost:4200'],
 
     'allowed_headers' => ['*'],
 
