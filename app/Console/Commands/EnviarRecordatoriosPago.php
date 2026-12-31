@@ -3,8 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Models\ClientMetadata;
+use App\Models\Service;
 use App\Models\UserClientApp;
 use App\Service\Notificaciones\notifiService;
+use App\Service\servicios\consultaApiService;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 
@@ -15,7 +18,7 @@ class EnviarRecordatoriosPago extends Command
      *
      * @var string
      */
-    protected $signature = 'notificaciones:recordatorios-pago {tipo=deuda : pago o deuda} {--prueba= : Cantidad de envios de prueba}';
+    protected $signature = 'notificaciones:recordatorios-pago {tipo=pago : pago o deuda}';
 
     /**
      * The console command description.
@@ -30,7 +33,7 @@ class EnviarRecordatoriosPago extends Command
      * @return int
      */
 
-    public function handle(notifiService $notifiService): int
+    public function handle(notifiService $notifiService, consultaApiService $adeudoApiService): int
     {
         $tipo = $this->argument('tipo');
 
@@ -39,147 +42,154 @@ class EnviarRecordatoriosPago extends Command
             return Command::FAILURE;
         }
 
-        // Modo de prueba para recordatorios generales
-        if ($tipo === 'pago' && $this->option('prueba')) {
 
-            $cantidad = (int) $this->option('prueba');
-
-            if ($cantidad < 1 || $cantidad > 10000) {
-                $this->error('La prueba debe ser de 1 a 10000 envíos.');
-                return Command::FAILURE;
+        if ($tipo === 'pago') {
+            $this->info('Enviando recordatorio general de pago...');
+            $enviado = $notifiService->enviarRecordatorioPagoGeneral();
+            if ($enviado) {
+                $this->info('Recordatorio general enviado correctamente al topic.');
+                return Command::SUCCESS;
             }
-
-            $this->warn("Iniciando prueba de {$cantidad} envíos al topic.");
-
-            $exitos = 0;
-            $inicio = microtime(true);
-
-            for ($i = 1; $i <= $cantidad; $i++) {
-
-                $enviado = $notifiService->enviarRecordatorioPagoGeneral();
-
-                if ($enviado) {
-                    $exitos++;
-                }
-
-                $this->output->write("\rEnvíos: {$i}/{$cantidad} | Aceptados: {$exitos}");
-            }
-
-            $tiempo = round(microtime(true) - $inicio, 2);
-
-            $this->newLine(2);
-            $this->info("Prueba finalizada.");
-            $this->info("Solicitudes aceptadas: {$exitos}/{$cantidad}");
-            $this->info("Tiempo total: {$tiempo} segundos");
-
-            return Command::SUCCESS;
+            $this->error('No se pudo enviar el recordatorio general.');
+            return Command::FAILURE;
         }
+        $this->info("Consultando adeudos de los clientes...");
 
-        $this->info("Iniciando recordatorios: {$tipo}");
+        // acumula los servicios con deuda agrupados por usuario.
+        $usuariosConAdeudo = [];
 
-        $total = 0;
-        $enviados = 0;
+        $totalServicios = 0;
+        $peticionesApi = 0;
+        $erroresApi = 0;
 
-        UserClientApp::query()
-            ->whereHas('clientMetadata')
-            ->with('clientMetadata')
-            ->chunkById(100, function ($usuarios) use ($notifiService, $tipo, &$total, &$enviados) {
-                foreach ($usuarios as $usuario) {
-                    $total++;
-                    $servicios = [];
+        Service::query()
+            ->select('id', 'user_id', 'numero_cliente')->orderBy('id')
+            ->chunkById(500, function ($servicios) use (
+                $adeudoApiService, &$usuariosConAdeudo, &$totalServicios, &$peticionesApi, &$erroresApi
+            ) {
+                $numerosClientes = $servicios
+                    ->pluck('numero_cliente')
+                    ->map(fn($numero) => trim((string) $numero))
+                    ->filter()->unique()->values()->toArray();
 
-                    //Revisar clasificación y deuda de cada servicio del cliente
-                    foreach ($usuario->clientMetadata as $metadata) {
-                        $clasificacion = strtoupper(trim((string) data_get($metadata->metadata, 'cliente.clasificacion', '')));
+                if (empty($numerosClientes)) { return; }
 
-                        //Si el cliente tiene clasificacion BAJA, no enviar notificacion
-                        if ($clasificacion === 'BAJA') {
-                            continue;
+                $totalServicios += count($numerosClientes);
+
+                $usuarioPorNumero = $servicios
+                    ->mapWithKeys(function ($servicio) {
+                        return [
+                            trim((string) $servicio->numero_cliente) => $servicio->user_id
+                        ];
+                    })
+                    ->toArray();
+
+                try {
+                    // Consultar la API de adeudos.
+                    $respuesta = $adeudoApiService->peticionAdeudoAPI( $numerosClientes );
+                    $peticionesApi++;
+
+                    $clientesConDeuda = $respuesta['cliente'] ?? [];
+                    foreach ($clientesConDeuda as $cliente) {
+                        $numero = trim((string) data_get($cliente, 'cliente', ''));
+                        $nombre = data_get($cliente, 'nombre', 'Cliente');
+                        $deuda = (float) data_get($cliente, 'deuda', 0);
+
+                        // Ignorar respuestas sin número o sin adeudo.
+                        if ($numero === '' || $deuda <= 0) { continue; }
+
+                        // Verificar que el servicio esté registrado en nuestra BD.
+                        if (!isset($usuarioPorNumero[$numero])) { continue; }
+                        $userId = $usuarioPorNumero[$numero];
+
+                        // Crear agrupación del usuario si todavía no existe.
+                        if (!isset($usuariosConAdeudo[$userId])) {
+                            $usuariosConAdeudo[$userId] = [
+                                'nombre' => $nombre,
+                                'servicios' => []
+                            ];
                         }
 
-                        //Obtener deuda
-                        $deuda = (float) data_get($metadata->metadata, 'cliente.deuda', 0);
-                        $numero = data_get($metadata->metadata, 'cliente.cliente', $metadata->numero_cliente);
-                        $nombre = data_get($metadata->metadata, 'cliente.nombre', 'Cliente');
-
-                        //Agregar servicio a la lista
-                        $servicios[] = [
+                        // Agregar el servicio con adeudo.
+                        $usuariosConAdeudo[$userId]['servicios'][] = [
                             'numero' => $numero,
                             'nombre' => $nombre,
-                            'deuda' => max(0, $deuda),
+                            'deuda' => $deuda
                         ];
                     }
-
-                    if (empty($servicios)) {
-                        continue;
-                    }
-
-                    //Filtrar servicios con deuda
-                    $conDeuda = array_values(array_filter($servicios, fn($s) => $s['deuda'] > 0));
-
-                    //Si el tipo es deuda y no hay servicios con deuda, no enviar notificación
-                    if ($tipo === 'deuda' && empty($conDeuda)) {
-                        continue;
-                    }
-                    $nombre = $servicios[0]['nombre'] ?? 'Cliente';
-
-                    // Recordatorio general de pago
-                    if ($tipo === 'pago') {
-
-                        $enviado = $notifiService->enviarRecordatorioPagoGeneral();
-
-                        if ($enviado) {
-                            $this->info('Recordatorio general de pago enviado al topic.');
-                            return Command::SUCCESS;
-                        }
-
-                        $this->error('No se pudo enviar el recordatorio general.');
-                        return Command::FAILURE;
-                    } else {
-                        //Si el tipo es deuda, enviar notificación con detalle de servicios con adeudo
-                        $cantidad = count($conDeuda);
-                        $totalDeuda = array_sum(array_column($conDeuda, 'deuda'));
-
-                        $detalle = [];
-
-                        //Crear notificaciones para servicios con adeudo
-                        foreach ($conDeuda as $servicio) {
-                            $detalle[] = "{$servicio['numero']}: adeudo de $" .
-                                number_format($servicio['deuda'], 2);
-                        }
-
-                        $title = '¡Tienes pagos pendientes!';
-
-                        $body = "Hola {$nombre}, tienes {$cantidad} " .
-                            "servicio(s) con adeudo por $" .
-                            number_format($totalDeuda, 2) . "\n" . implode("\n ", $detalle);
-                    }
-
-                    //Enviar notificación push 
-                    $enviadosDispositivos = $notifiService->enviarRecordatorioDeuda(
-                        (int) $usuario->id,
-                        $title,
-                        $body,
-                        [
-                            'tipo' => 'deuda',
-                        ]
-                    );
-
-                    if ($enviadosDispositivos > 0) {
-                        $enviados++;
-
-                        Log::info('Recordatorio de deuda enviado', [
-                            'user_id' => $usuario->id,
-                            'dispositivos_aceptados' => $enviadosDispositivos,
-                            'servicios_con_deuda' => count($conDeuda),
-                        ]);
-                    }
+                } catch (Exception $e) {
+                    $erroresApi++;
+                    Log::error('Error consultando API de adeudos', [
+                        'error' => $e->getMessage(),
+                        'clientes' => $numerosClientes
+                    ]);
                 }
             });
 
-        $this->info("Usuarios revisados: {$total}");
-        $this->info("Usuarios notificados: {$enviados}");
+        //ENVIAR NOTIFICACIONES POR USUARIO
+        $this->info('Procesando notificaciones personalizadas...');
 
-        return Command::SUCCESS;
+        //$usuariosNotificados = 0;
+        //$dispositivosAceptados = 0;
+
+        foreach ($usuariosConAdeudo as $userId => $datos) {
+            $servicios = $datos['servicios'];
+            if (empty($servicios)) { continue; }
+
+            $nombre = $datos['nombre'] ?? 'Cliente';
+
+            // Cantidad de servicios con adeudo.
+            $cantidad = count($servicios);
+
+            // Sumar el adeudo de todos los servicios del usuario.
+            $totalDeuda = array_sum(
+                array_column($servicios, 'deuda')
+            );
+
+            // Crear el detalle individual de cada servicio.
+            $detalle = [];
+
+            foreach ($servicios as $servicio) {
+                $detalle[] = "Servicio {$servicio['numero']}: adeudo de $" .
+                    number_format($servicio['deuda'], 2);
+            }
+
+            // Estructura del mensaje.
+            $title = '¡Tienes pagos pendientes!';
+
+            $body = "Hola {$nombre}, tienes {$cantidad} " .
+                "servicio(s) con adeudo por $" .
+                number_format($totalDeuda, 2) . "\n" .
+                implode("\n", $detalle);
+
+
+            $enviados = $notifiService->enviarRecordatorioDeuda( (int) $userId, $title, $body, [ 'tipo' => 'deuda', ] );
+
+            /*if ($enviados > 0) {
+                $usuariosNotificados++;
+                $dispositivosAceptados += $enviados;
+
+                Log::info('Recordatorio de deuda enviado', [
+                    'user_id' => $userId,
+                    'servicios_con_deuda' => $cantidad,
+                    'total_deuda' => $totalDeuda,
+                    'dispositivos_aceptados' => $enviados
+                ]);
+            }*/
+        }
+
+        /*$this->newLine();
+
+        $this->info('Proceso de recordatorios finalizado.');
+        $this->info("Servicios consultados: {$totalServicios}");
+        $this->info("Peticiones a la API: {$peticionesApi}");
+        $this->info("Errores de API: {$erroresApi}");
+        $this->info("Usuarios con adeudo: " . count($usuariosConAdeudo));
+        $this->info("Usuarios notificados: {$usuariosNotificados}");
+        $this->info("Dispositivos aceptados: {$dispositivosAceptados}");*/
+
+        return $erroresApi > 0
+            ? Command::FAILURE
+            : Command::SUCCESS;
     }
 }

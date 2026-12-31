@@ -43,13 +43,10 @@ route::middleware(['auth:sanctum'])->group(function () {
     Route::put('updateAvatar', [UserController::class, 'updateAvatar']);
 
     Route::post('/devices/save-token-noti', [NotificacionPushController::class, 'saveTokenNoti']);
-    Route::delete('/devices/delete-token-noti', [NotificacionPushController::class, 'deleteTokenNoti']);
+    Route::delete('/devices/delete-token-noti', [NotificacionPushController::class, 'deleteTokenNotifi']);
 
     Route::delete('/eliminarCuenta', [UserController::class, 'destroy']);
 });
-
-Route::post('/devices/test-notification', [NotificacionPushController::class, 'testPushNotification']);
-
 
 //Controlador de verificacion
 Route::get('/email/verify/{id}/{hash}', [VerifyMailController::class, 'verify'])
@@ -69,9 +66,13 @@ Route::middleware('auth:sanctum')->get('cliente/{numero}', [UserController::clas
 Route::middleware('auth:sanctum')->get('cliente/{numero}', [UserController::class, 'clientePorNumeroActualizado']);
 
 
-
 //rutas de recuperacion de contraseña
 Route::post('/recoveryPassword/verify-token', [RecoveryPasswordController::class, 'validarToken']);
 Route::post('auth/recoverPassword', [RecoveryPasswordController::class,  'sendEmail']);
 Route::put('auth/updatePassword', [RecoveryPasswordController::class,  'updatePassword']);
 Route::post('/verify-token', [VerifyMailController::class, 'validarToken']);
+
+//rutas de prueba
+//Route::get('/probar-adeudo', [NotificacionPushController::class, 'probarAdeudo']);
+//Route::post('/devices/test-notification', [NotificacionPushController::class, 'testPushNotification']);
+

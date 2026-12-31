@@ -5,14 +5,20 @@ namespace App\Http\Controllers\Notificaciones;
 use App\Http\Controllers\Controller;
 use App\Models\UserDevicesToken;
 use App\Service\Notificaciones\notifiService;
+use App\Service\servicios\consultaApiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use App\Services\FcmService;
 
 class NotificacionPushController extends Controller
 {
     //
+
+    protected $adeudoApiService;
+
+    public function __construct(consultaApiService $adeudoApiService)
+    {
+        $this->adeudoApiService = $adeudoApiService;
+    }
     public function saveTokenNoti(Request $request)
     {
         $request->validate([
@@ -81,5 +87,10 @@ class NotificacionPushController extends Controller
             'success' => false,
             'message' => 'No se pudo enviar, verifica los logs de Laravel.'
         ], 400);
+    }
+
+    public function probarAdeudo(){
+        $resultado = $this->adeudoApiService->peticionAdeudoAPI(['011730', '012587']);
+        return response()->json($resultado);
     }
 }
