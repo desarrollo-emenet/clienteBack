@@ -14,10 +14,12 @@ class NotificacionPushController extends Controller
     //
 
     protected $adeudoApiService;
+    protected $notifiService;
 
-    public function __construct(consultaApiService $adeudoApiService)
+    public function __construct(consultaApiService $adeudoApiService, notifiService $notifiService)
     {
         $this->adeudoApiService = $adeudoApiService;
+        $this->notifiService = $notifiService;
     }
     public function saveTokenNoti(Request $request)
     {
@@ -40,9 +42,12 @@ class NotificacionPushController extends Controller
             ]
         );
 
+        $sincronizado = $this->notifiService->sincronizarTopicRecordatoriosPago($user->id);
+
         return response()->json([
             'success' => true,
             'message' => 'Token de notificación guardado exitosamente.',
+            'topic_sincronizado' => $sincronizado,
             'data' => $device
         ], 200);
     }

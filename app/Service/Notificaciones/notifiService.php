@@ -2,6 +2,7 @@
 
 namespace App\Service\Notificaciones;
 
+use App\Models\ClientMetadata;
 use App\Models\UserClientApp;
 use App\Models\UserDevicesToken;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,10 @@ class notifiService
 
     public function enviarNotificacionPush(int $userId, string $title, string $body, array $extraData = [])
     {
+        //verificar clasificacion
+        if (!$this->clientePuedeRecibirNotificaciones($userId)) {
+            return false;
+        }
         //obtener toquen de la base de datos
         $tokens = UserDevicesToken::where('user_id', $userId)->pluck('fcm_token')->toArray();
         if (empty($tokens)) {
@@ -81,12 +86,14 @@ class notifiService
         $tokens = UserDevicesToken::where('user_id', $userId)
             ->pluck('fcm_token')->unique()->values()->toArray();
 
-        if (empty($tokens)) { return 0; }
+        if (empty($tokens)) {
+            return 0;
+        }
         $exitos = 0;
         foreach ($tokens as $token) {
             try {
                 $message = CloudMessage::withTarget('token', $token)
-                    ->withNotification( Notification::create($title, $body))
+                    ->withNotification(Notification::create($title, $body))
                     ->withData(array_map('strval', $extraData));
                 $this->messaging->send($message);
                 $exitos++;
@@ -196,5 +203,36 @@ class notifiService
 
             return false;
         }
+    }
+
+    private function clientePuedeRecibirNotificaciones(int $userId): bool
+    {
+        $registro = ClientMetadata::where('user_id', $userId)->first();
+        if (!$registro || !is_array($registro->metadata)) {
+            Log::warning('No se pudo verificar la clasificación del cliente', [
+                'user_id' => $userId
+            ]);
+            return false;
+        }
+
+        $clasificacion = strtoupper(trim(
+            data_get($registro->metadata, 'cliente.clasificacion', '')
+        ));
+
+        if ($clasificacion === '') {
+            Log::warning('El cliente no tiene clasificación registrada', [
+                'user_id' => $userId
+            ]);
+            return false;
+        }
+
+        if ($clasificacion === 'BAJA') {
+            Log::info('Notificación omitida: cliente con clasificación BAJA', [
+                'user_id' => $userId
+            ]);
+            return false;
+        }
+
+        return true;
     }
 }
